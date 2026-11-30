@@ -17,7 +17,7 @@ function Dashboard() {
    }
   return (
    <>
-   <button onClick={userdata}>button</button>
+   <button onClick={checkendpoint}>button</button>
    </>
   )
 }
