@@ -1,99 +1,61 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import API from "../Components/api";
+import { jwtDecode } from "jwt-decode";
+
+
 function Login() {
- // const [email, setEmail] = useState("")
-  // const [password, setPassword] = useState("")
- // const [formdata,setFormdata]=useState({
- //   username:"",
-  //  password:""
-  // })
-  const [logindata,setLogindata]=useState({
-    username:"",
-    password:""
-  })
-  const navigate=useNavigate();
-const location=useLocation();
-/*  function handleChange(e){
-    e.preventDefault();
-    setFormdata({
-      ...formdata,
-      [e.target.name]:e.target.value
-    })
-  }
-    */
-    function handleChange(e){
+  //const[email, setEmail] = useState("")
+  //const[pass, setPass] = useState("")
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [logindata, setLogindata] = useState({
+    email: "",
+    password: "",
+  });
+
+  function handlechange(e) {
     e.preventDefault();
     setLogindata({
       ...logindata,
-      [e.target.name]:e.target.value
-    })
+      [e.target.name]: e.target.value,
+    });
   }
-  function handlesubmit(event) {
-    event.preventDefault()
-    const registerdata = location.state;
-    console.log("Login Page:", logindata);
-    console.log("Registration Page:", registerdata);
-    if (
-  registerdata &&
-  logindata.username === registerdata.email &&
-  logindata.password === registerdata.password
-) {
-  navigate("/Admin/AdminDashboard", {
-    state: logindata
-  });
-} else {
-  alert("Invalid Email or Password");
-}
-   // console.log("Email:", email)
-   // console.log("Password:", password)
-   // alert("Login button clicked successfully!")
-    //navigate("/dashboard",{
-    //  state:formdata
-    //})
-  }
-return (
-  <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-purple-100 flex items-center justify-center px-4 py-10">
-    <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Welcome Back
-        </h1>
-        <p className="text-gray-500 mt-2">
-          Login to your account
-        </p>
-      </div>
-      <form onSubmit={handlesubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="username"
-              className="block text-sm font-semibold text-gray-700 mb-2"
-            >
-              Email
-            </label>
-            <input type="email" id="username" name="username" placeholder="Enter your email" value={logindata.username} onChange={handleChange} required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-semibold text-gray-700 mb-2"
-            >
-              Password
-            </label>
-            <input type="password"id="password" name="password"placeholder="Enter password"value={logindata.password}onChange={handleChange} required
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-            />
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:scale-95 transition duration-200 shadow-md"
-          >
-            Login
-          </button>
+
+  const handlesubmit = async (event) => {
+    event.preventDefault();
+    try{
+      const response = await API.post("/api/users/login", logindata)
+      if(response.data.success === true){
+        
+        localStorage.setItem("token", response.data.token)
+        const decode=jwtDecode(response.data.token)
+        console.log(decode)
+        if(decode.role==="admin")
+        alert("login success");
+        navigate("/admin/AdminDashboard", {state: response.data.user})
+      }
+    } catch (error) {
+            alert(error.response.data.message || "Login Failed");
+            console.log(error);
+    }
+  };
+  return (
+    <>
+      <div className="flex flex-col justify-center items-center h-screen bg-gray-400">
+        <div className="text-blue-950 font-bold text-3xl mb-2">Login</div>
+    
+        <form onSubmit={handlesubmit} className="flex flex-col gap-3 bg-white p-4 rounded-2xl w-fit items-center">
+          <label htmlFor="username" className="font-bold text-xl">User Name</label>
+          <label htmlFor="password" className="font-bold text-xl">Password</label>
+          <input type="email"required id="username"placeholder="Enter your email"name="email" onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl mb-5"/>
+          <input  type="password" required id="password" placeholder="Enter your password" name="password" onChange={handlechange}
+            className="p-2 border border-gray-400 w-80 rounded-2xl"/>
+        <button type="submit" className="mt-10 bg-green-500 w-fit px-10 py-3 rounded-4xl">Submit</button>
         </form>
       </div>
-    </div>
+    </>
   );
 }
-export default Login
+export default Login;
