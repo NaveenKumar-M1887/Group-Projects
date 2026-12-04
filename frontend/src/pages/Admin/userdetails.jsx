@@ -6,7 +6,7 @@ function UserDetails() {const [userdata, setUserdata] = useState([]);
         const getdata = async()=>{
             try {
               const token = localStorage.getItem("token")
-          const response = await API.get("/api/users/getusers",{
+          const response = await API.get("/api/users/getUsers",{
             headers:{
               Authorization: `Bearer ${token}`  
             }
