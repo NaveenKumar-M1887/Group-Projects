@@ -1,8 +1,6 @@
-import Team from '../src/pages/Team'
-import Clients from '../src/pages/Clients'
+
 import Dashboard from '../src/pages/Dashboard'
-import Calendar from '../src/pages/Calendar'
-import Settings from '../src/pages/Settings'
+
 import Login from '../src/pages/Login'
 import Projects from '../src/pages/Projects'
 import './App.css'
@@ -19,11 +17,7 @@ function App() {
       <Route path ="/" element={<Login/>}/>
       <Route path ="/Login" element={<Login/>}/>
       <Route path ="/Projects" element={<Projects/>}/>
-      <Route path ="/Team" element={<Team/>}/>
-      <Route path ="/Clients" element={<Clients/>}/>
       <Route path ="/Dashboard" element={<Dashboard/>}/>
-      <Route path ="/Calendar" element={<Calendar/>}/>
-      <Route path ="/Settings" element={<Settings/>}/>
       <Route path ="/Register" element={<Register/>}/>
       <Route path="/Admin" element={<AdminLayout />}>
       <Route path="admindashboard" element={<AdminDashboard />} />
