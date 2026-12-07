@@ -41,8 +41,7 @@ return (
             Name
           </label>
           <input id="name" type="text" placeholder="Enter your name"  {...register("name")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-          />
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"/>
           <p className="text-red-500 text-sm mt-1">
             {errors.name?.message}
           </p>
@@ -53,8 +52,7 @@ return (
             Email
           </label>
           <input id="email" type="email" placeholder="Enter your email"  {...register("email")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-          />
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition" />
           <p className="text-red-500 text-sm mt-1">
             {errors.email?.message}
           </p>
@@ -65,8 +63,7 @@ return (
             Password
           </label>
           <input  id="password" type="password" placeholder="Enter password"  {...register("password")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-          />
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition" />
           <p className="text-red-500 text-sm mt-1">
             {errors.password?.message}
           </p>
@@ -77,16 +74,14 @@ return (
             Age
           </label>
           <input id="age" type="number" placeholder="Enter your age"  {...register("age")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"
-          />
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"/>
           <p className="text-red-500 text-sm mt-1">
             {errors.age?.message}
           </p>
         </div>
         <button
           type="submit"
-          className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:scale-95 transition duration-200 shadow-md"
-        >
+          className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:scale-95 transition duration-200 shadow-md" >
           Create Account
         </button>
       </form>
