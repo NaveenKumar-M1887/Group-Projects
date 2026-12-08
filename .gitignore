@@ -1,0 +1,11 @@
+# Environment variables
+backend/.env
+
+# AWS credentials
+*_accessKeys.csv
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
