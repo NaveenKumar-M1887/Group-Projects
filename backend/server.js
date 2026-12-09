@@ -21,11 +21,11 @@ const corsOperaton={
         if(allowedorigin.includes(origin)){
             callback(null,true);
         }else{
-            callback(new error("Not allowed by cors"))
+            callback(new Error("Not allowed by cors"))
         }
     },
-    method:["GET","POST","PUT","DELETE","PATCH"],
-allowedHeader:["Content-type","Authorization"]
+    methods:["GET","POST","PUT","DELETE","PATCH"],
+allowedHeaders:["Content-type","Authorization"]
 
 }
 
