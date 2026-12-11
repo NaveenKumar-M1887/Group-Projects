@@ -24,11 +24,13 @@ const userSchema=new mongoose.Schema({
     },
     role:{
         type:String,
-        default:"user"
+        enum:["user","admin"],
+        default:"user",
+        index:true
     },
     profilePhotokey:{
         type:String,
         default:null
     }
-})
+}, { timestamps: true })
 module.exports=mongoose.model("User",userSchema);

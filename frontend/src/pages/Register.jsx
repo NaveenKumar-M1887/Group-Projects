@@ -1,92 +1,53 @@
-import { useNavigate } from "react-router-dom";
-import { Registerschema } from "../Components/FormSchema/Registerschema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import API from "../Components/api";
 
-function Register() {
-    const navigate=useNavigate();
-    const {register, handleSubmit, formState:{errors}}=useForm({
-        resolver: zodResolver(Registerschema)
-    })
-    const onSubmit1 = async (data) => {
-    console.log(data);
+export default function Register() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: "", email: "", password: "", age: "" });
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setLoading(true);
     try {
-        const response = await API.post( "/api/users/register", data
-        );
-        console.log(response.data);
-        alert("Register Success");
-        navigate("/login", {
-            state: data
-        });
-    } catch (error) {
-        console.log(error);
+      await API.post("/api/auth/register", { ...form, age: Number(form.age) });
+      setMessage("Account created. Redirecting to login...");
+      window.setTimeout(() => navigate("/login", { replace: true, state: { email: form.email } }), 500);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to create the account.");
+    } finally {
+      setLoading(false);
     }
-};
-return (
-  <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-purple-100 flex items-center justify-center px-4 py-10">
-    <div className="w-full max-w-lg bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Create Account
-        </h1>
-        <p className="text-gray-500 mt-2">
-          Register to get started
-        </p>
-      </div>
-      <form onSubmit={handleSubmit(onSubmit1)} className="space-y-4">
-        <div>
-          <label htmlFor="name"
-          className="block text-sm font-semibold text-gray-700 mb-2">
-            Name
-          </label>
-          <input id="name" type="text" placeholder="Enter your name"  {...register("name")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"/>
-          <p className="text-red-500 text-sm mt-1">
-            {errors.name?.message}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="email"
-           className="block text-sm font-semibold text-gray-700 mb-2">
-            Email
-          </label>
-          <input id="email" type="email" placeholder="Enter your email"  {...register("email")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-          <p className="text-red-500 text-sm mt-1">
-            {errors.email?.message}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="password" 
-          className="block text-sm font-semibold text-gray-700 mb-2">
-            Password
-          </label>
-          <input  id="password" type="password" placeholder="Enter password"  {...register("password")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition" />
-          <p className="text-red-500 text-sm mt-1">
-            {errors.password?.message}
-          </p>
-        </div>
-        <div>
-          <label htmlFor="age"
-           className="block text-sm font-semibold text-gray-700 mb-2">
-            Age
-          </label>
-          <input id="age" type="number" placeholder="Enter your age"  {...register("age")}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition"/>
-          <p className="text-red-500 text-sm mt-1">
-            {errors.age?.message}
-          </p>
-        </div>
-        <button
-          type="submit"
-          className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 active:scale-95 transition duration-200 shadow-md" >
-          Create Account
-        </button>
+  };
+
+  return <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <section className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-sm">
+      <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">Project Desk</p>
+      <h1 className="mt-2 text-3xl font-bold text-slate-900">Create a User account</h1>
+      <p className="mt-2 text-slate-500">Admin accounts are created separately through the secure backend bootstrap command.</p>
+      <form onSubmit={submit} className="mt-8 grid gap-4 sm:grid-cols-2">
+        <label className="block text-sm font-semibold sm:col-span-2">Name
+          <input className="mt-1 w-full rounded-lg border border-slate-300 p-3" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} minLength="3" required autoComplete="name" />
+        </label>
+        <label className="block text-sm font-semibold sm:col-span-2">Email
+          <input className="mt-1 w-full rounded-lg border border-slate-300 p-3" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required autoComplete="email" />
+        </label>
+        <label className="block text-sm font-semibold">Age
+          <input className="mt-1 w-full rounded-lg border border-slate-300 p-3" type="number" min="18" value={form.age} onChange={(event) => setForm({ ...form, age: event.target.value })} required />
+        </label>
+        <label className="block text-sm font-semibold">Password
+          <input className="mt-1 w-full rounded-lg border border-slate-300 p-3" type="password" minLength="8" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required autoComplete="new-password" />
+        </label>
+        {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">{error}</p>}
+        {message && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700 sm:col-span-2">{message}</p>}
+        <button disabled={loading} className="rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white disabled:opacity-60 sm:col-span-2">{loading ? "Creating account..." : "Create account"}</button>
       </form>
-    </div>
-  </div>
-)
+      <p className="mt-6 text-center text-sm text-slate-500">Already registered? <Link className="font-semibold text-indigo-600" to="/login">Sign in</Link></p>
+    </section>
+  </main>;
 }
-export default Register;

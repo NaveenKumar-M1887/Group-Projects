@@ -1,24 +1,17 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom"
-function Dashboard() {
-    const location=useLocation();
-    const [userdata,setUserdata]=useState(1);
-   // function displaydata(){
-     // setUserdata(location.state);
-       // console.log(userdata)
-    //}
-    useEffect(()=>{
-      setUserdata(location.state);
-      console.log("Hello");
-    },[])
-    const checkendpoint= async()=>{
-    const response = await API.get("/api/get")
-    console.log(response.data)
-   }
-  return (
-   <>
-   <button onClick={checkendpoint}>button</button>
-   </>
-  )
+import { Link } from "react-router-dom";
+import API from "../Components/api";
+import { getSession } from "../Components/auth";
+
+const formatDate = (value) => value ? new Date(value).toLocaleDateString() : "-";
+
+const SummaryCard = ({ label, value }) => <div className="rounded-xl bg-white p-5 shadow-sm"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-bold">{value}</p></div>;
+
+export default function Dashboard() {
+  const account = getSession()?.account;
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => { API.get("/api/dashboard/user").then((response) => setData(response.data.data)).catch((requestError) => setError(requestError.response?.data?.message || "Unable to load dashboard")); }, []);
+
+  return <section><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">User workspace</p><h1 className="mt-2 text-3xl font-bold">Welcome, {account?.name || "User"}</h1></div><Link className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" to="/user/team">View my Teams</Link></div>{error && <p className="mt-5 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}{!data && !error && <p className="mt-8 text-slate-500">Loading dashboard...</p>}{data && <><div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[["Total Projects", data.totals.projects], ["Total Teams", data.totals.teams], ["Total Tasks", data.totals.tasks], ["Pending Tasks", data.totals.pendingTasks], ["In Progress Tasks", data.totals.inProgressTasks], ["Completed Tasks", data.totals.completedTasks]].map(([label, value]) => <SummaryCard key={label} label={label} value={value} />)}</div><div className="mt-8 grid gap-6 lg:grid-cols-2"><div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="text-lg font-semibold">My Tasks</h2>{data.myTasks.length ? <div className="mt-4 divide-y">{data.myTasks.map((task) => <div className="flex items-center justify-between gap-3 py-3" key={task._id}><div><p className="font-medium">{task.title}</p><p className="text-sm text-slate-500">{task.project?.name || "Unlinked Project"} | Due {formatDate(task.dueDate)}</p></div><span className="text-xs font-semibold uppercase text-indigo-600">{task.status.replaceAll("_", " ")}</span></div>)}</div> : <p className="mt-4 text-sm text-slate-500">No tasks assigned yet.</p>}</div><div className="rounded-xl bg-white p-5 shadow-sm"><h2 className="text-lg font-semibold">Recent Projects</h2>{data.recentProjects.length ? <div className="mt-4 divide-y">{data.recentProjects.map((project) => <div className="py-3" key={project._id}><p className="font-medium">{project.name}</p><p className="text-sm text-slate-500">{project.status} | Deadline {formatDate(project.deadline)}</p></div>)}</div> : <p className="mt-4 text-sm text-slate-500">No projects yet.</p>}</div></div><div className="mt-6 rounded-xl bg-white p-5 shadow-sm"><h2 className="text-lg font-semibold">Recent Activity</h2>{data.recentActivity.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{data.recentActivity.map((item, index) => <div className="rounded-lg border border-slate-200 p-3" key={`${item.type}-${item.title}-${index}`}><p className="font-medium">{item.title}</p><p className="mt-1 text-sm capitalize text-slate-500">{item.type} | {item.status} | {formatDate(item.createdAt)}</p></div>)}</div> : <p className="mt-4 text-sm text-slate-500">No recent activity yet.</p>}</div></>}</section>;
 }
-export default Dashboard

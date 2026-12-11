@@ -1,54 +1,23 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import API from "../../Components/api";
-import { useState } from "react";
-function UserDetails() {const [userdata, setUserdata] = useState([]);
-      useEffect( () => {
-        const getdata = async()=>{
-            try {
-              const token = localStorage.getItem("token")
-          const response = await API.get("/api/users/getUsers",{
-            headers:{
-              Authorization: `Bearer ${token}`  
-            }
-          });
-          if (response.data.success === true) {
-            setUserdata(response.data.data);
-          } else {
-            console.log(response.data.message);
-          }
-        } catch (error) {
-          console.error(error.response.data);
-        }
-        }
-        getdata()
-      }, []);
-    
-      return (
-        <div className="bg-amber-200 h-screen w-full">
-          <h1>Admin Dashboard</h1>
-          <table className="bg-white border-amber-500 m-5 border-2 w-[70%] ">
-            <thead className="border-b-2 bg-gray-200">
-              <th className="border-r-2 p-2">S.no</th>
-              <th className="border-r-2 p-2">user id</th>
-              <th className="border-r-2 p-2">name</th>
-              <th className="border-r-2 p-2">email</th>
-              <th className=" p-2">age</th>
-            </thead>
-            <tbody>
-              {userdata.map((user, index) => (
-                <tr key={user._id} className="border-b-2">
-                  <td className="border-r-2 pl-3 p-1">{index + 1}</td>
-                  <td className="border-r-2 pl-3 p-1">{user._id}</td>
-                  <td className="border-r-2 pl-3 p-1">{user.name}</td>
-                  <td className="border-r-2 pl-3 p-1">{user.email}</td>
-                  <td className="border-r-2 pl-3 p-1">{user.age}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
+import { getSession } from "../../Components/auth";
+
+export default function UserDetails() {
+  const currentUserId = getSession()?.id;
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const load = useCallback(async () => {
+    try { const response = await API.get("/api/users/getusers"); setUsers(response.data.data || []); } catch (requestError) { setError(requestError.response?.data?.message || "Unable to load Users"); } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const changeRole = async (user, role) => {
+    if (user.id === currentUserId || !window.confirm(`Change ${user.name}'s role to ${role}?`)) return;
+    try { await API.patch(`/api/admin/users/${user.id}/role`, { role }); setMessage(`${user.name}'s role updated.`); await load(); } catch (requestError) { setError(requestError.response?.data?.message || "Unable to update role"); }
+  };
+
+  return <section><p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">Admin workspace</p><h1 className="mt-2 text-3xl font-bold">Users</h1><p className="mt-2 text-slate-500">Review registered accounts and manage roles. Your own role cannot be changed here.</p>{error && <p className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}{message && <p className="mt-5 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{message}</p>}{loading ? <p className="mt-8 text-slate-500">Loading Users...</p> : users.length ? <div className="mt-6 overflow-x-auto rounded-xl bg-white shadow-sm"><table className="min-w-full text-left text-sm"><thead className="border-b border-slate-200 bg-slate-50"><tr><th className="px-4 py-3 font-semibold">Name</th><th className="px-4 py-3 font-semibold">Email</th><th className="px-4 py-3 font-semibold">Age</th><th className="px-4 py-3 font-semibold">Role</th><th className="px-4 py-3 font-semibold">Action</th></tr></thead><tbody className="divide-y divide-slate-100">{users.map((user) => <tr key={user.id}><td className="px-4 py-3 font-medium">{user.name}</td><td className="px-4 py-3">{user.email}</td><td className="px-4 py-3">{user.age}</td><td className="px-4 py-3 capitalize">{user.role}</td><td className="px-4 py-3">{user.id === currentUserId ? <span className="text-xs text-slate-500">Current account</span> : <select aria-label={`Change role for ${user.name}`} className="rounded border border-slate-300 px-2 py-1" value={user.role} onChange={(event) => changeRole(user, event.target.value)}><option value="user">User</option><option value="admin">Admin</option></select>}</td></tr>)}</tbody></table></div> : <div className="mt-6 rounded-xl bg-white p-6 text-slate-500 shadow-sm">No registered Users found.</div>}</section>;
 }
-
-
-export default UserDetails;

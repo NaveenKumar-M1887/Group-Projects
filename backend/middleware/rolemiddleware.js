@@ -1,21 +1,13 @@
-const authorizedrole = ( ... allowedRoles)=>{
-return (req, res, next) => {
+const authorizedrole = (...allowedRoles) => (req, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({ success: false, message: "Authentication required" });
+    }
 
-    if(!req.user){
-    return res.status("401").json({
-    success: false,
+    if (!allowedRoles.includes(req.user.role)) {
+        return res.status(403).json({ success: false, message: "You do not have permission to access this resource" });
+    }
 
-    message: "Authentication required"
-
-       })
-     }
-      if(!allowedRoles. includes(req.user.role)){
-       return res. status(403).json({
-        success: false,
-              message: "you dont have permisson to access this resource"
-
-})
-}
-next();}}
+    return next();
+};
 
 module.exports = authorizedrole;

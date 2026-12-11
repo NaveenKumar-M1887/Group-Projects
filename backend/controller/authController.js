@@ -1,113 +1,79 @@
-const User = require("../models/user")
-const bcrypt = require("bcrypt")
-const JWT = require("jsonwebtoken")
-//registerUser() : New user register pannum.
+const bcrypt = require("bcrypt");
+const JWT = require("jsonwebtoken");
+const User = require("../models/user");
+const { publicAccount } = require("../utils/account");
+
 const registerUser = async (req, res) => {
-    try {
-        const { name, email, password, age } = req.body
+    const { name, email, password, age } = req.body || {};
+    const normalizedEmail = String(email || "").trim().toLowerCase();
+    const normalizedName = String(name || "").trim();
+    const numericAge = Number(age);
 
-      //  if (!name || !email || !password || !age) {
-        //    return res.status(400).json({
-          //      success: false,
-            //    message: "All fields are Required"
-            //})
-       // }
-        const existingUser = await User.findOne({ email })
-
-        if (existingUser) {
-            return res.status(400).json({
-                success: false,
-                exist: true,
-                message: "User already exists",
-                data: email
-            })
-        }
-        const hashedpassword = await bcrypt.hash(password,14);
-
-        const data = new User({
-            name,
-            email,
-            password:hashedpassword,
-            age
-        })
-
-        await data.save()
-
-        return res.status(200).json({
-            success: true,
-            message: "Data stored successfully",
-            data: data
-        })
-
-    } catch (error) {
-    if (error.name === "ValidationError") {
-        return res.status(400).json({
-            success: false,
-            message: "Validation error",
-            data: error.message
-        });
+    if (!normalizedName || !normalizedEmail || !password || age === undefined) {
+        return res.status(400).json({ success: false, message: "Name, email, password and age are required" });
     }
-    if (error.code === 11000) {
-        return res.status(409).json({
-            success: false,
-            message: "Email already exists",
-            data: error.message
-        });
+    if (normalizedName.length < 3) {
+        return res.status(400).json({ success: false, message: "Name must contain at least 3 characters" });
     }
-    return res.status(500).json({
-        success: false,
-        message: "Registration failed",
-        data: error.message
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+        return res.status(400).json({ success: false, message: "A valid email is required" });
+    }
+    if (String(password).length < 8) {
+        return res.status(400).json({ success: false, message: "Password must contain at least 8 characters" });
+    }
+    if (!Number.isInteger(numericAge) || numericAge < 18) {
+        return res.status(400).json({ success: false, message: "Age must be an integer of at least 18" });
+    }
+
+    const existingUser = await User.findOne({ email: normalizedEmail }).select("_id").lean();
+    if (existingUser) {
+        return res.status(409).json({ success: false, message: "An account with this email already exists" });
+    }
+
+    const passwordHash = await bcrypt.hash(String(password), 12);
+    const user = await User.create({
+        name: normalizedName,
+        email: normalizedEmail,
+        password: passwordHash,
+        age: numericAge,
+        role: "user",
     });
-}
-}
+
+    return res.status(201).json({
+        success: true,
+        message: "User account created successfully",
+        data: publicAccount(user),
+    });
+};
+
 const loginuser = async (req, res) => {
-    try {
-        const { email, password } = req.body;
-        const user = await User.findOne({ email });
+    const { email, password } = req.body || {};
+    const normalizedEmail = String(email || "").trim().toLowerCase();
 
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "No user found"
-            });
-        }
-        const validpassword = await bcrypt.compare(
-            password,user.password
-        )
-        if (!validpassword) {
-            return res.status(400).json({
-                success: false,
-                message: "Password is wrong"
-            });
-        }
-        const token = JWT.sign({
-            id : user._id,
-            role:user.role
-        },
-        process.env.JWT_SECRET,{
-            expiresIn:process.env.JWT_EXPIRES
-        }   
-     )
-     console.log(token)
-        return res.status(200).json({
-            success: true,
-            message: "Login success",
-            token :token,
-            data: {
-                id: user._id,
-                name: user.name,
-                email: user.email,
-                age: user.age
-            }
-        });
+    if (!normalizedEmail || !password) {
+        return res.status(400).json({ success: false, message: "Email and password are required" });
+    }
 
-    } catch (error) {
-    return res.status(500).json({
-        success: false,
-        message: "Login failed",
-        data: error.message
+    const user = await User.findOne({ email: normalizedEmail }).select("+password");
+    if (!user || !(await bcrypt.compare(String(password), user.password))) {
+        return res.status(401).json({ success: false, message: "Invalid email or password" });
+    }
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is not configured");
+    }
+
+    const token = JWT.sign(
+        { id: String(user._id), role: user.role },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES || "1d" }
+    );
+
+    return res.status(200).json({
+        success: true,
+        message: "Login success",
+        token,
+        data: publicAccount(user),
     });
-}
-}
-module.exports = { registerUser, loginuser};
+};
+
+module.exports = { registerUser, loginuser };

@@ -1,0 +1,242 @@
+FULLSTACK PROJECT MANAGEMENT APPLICATION
+IMPLEMENTATION REPORT
+
+Completed phases
+================
+Phases 1 through 8 were implemented in the current workspace.
+
+Technology stack
+================
+Frontend: React 19, Vite 8, React Router 7, Tailwind CSS 4, Axios,
+React Hook Form, Zod, jwt-decode.
+Backend: Node.js, Express 5, Mongoose 9, bcrypt, JWT, CORS,
+Express Rate Limit, Multer, and AWS S3 SDK.
+Database: Local MongoDB accessed through Mongoose.
+Authentication: bcrypt password hashes and signed JWT access tokens.
+
+Start commands
+==============
+1. Start MongoDB using the local MongoDB service or mongod installation.
+2. Backend:
+   cd backend
+   npm install
+   npm run run
+3. Frontend:
+   cd frontend
+   npm install
+   npm run dev
+
+Secure first Admin bootstrap:
+   cd backend
+   $env:ADMIN_BOOTSTRAP_ENABLED="true"
+   npm run admin:bootstrap
+   Disable ADMIN_BOOTSTRAP_ENABLED after the first Admin is created.
+   The bootstrap command is backend-terminal-only and does not create a
+   public Admin registration endpoint.
+
+Environment variable names
+==========================
+MONGO_URI
+JWT_SECRET
+JWT_EXPIRES
+FRONTEND_ORIGIN
+ADMIN_BOOTSTRAP_ENABLED
+AWS_REGION
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_S3_BUCKET_NAME
+
+Implementation summary
+======================
+Authentication and authorization:
+- Added safe User registration and login with bcrypt and JWT.
+- JWTs include the backend-resolved role, while backend middleware still
+  re-checks the current role from MongoDB.
+- Public registration always creates role user.
+- Added secure one-time CLI Admin bootstrap.
+- Added protected frontend routes and role-aware navigation.
+- Added token expiry handling and logout.
+- Admin APIs require backend role middleware.
+- Users cannot change their own role or access Admin APIs.
+
+Database and backend APIs:
+- Added Team, Project, and Task models with timestamps, validation,
+  ObjectId references, and indexes.
+- Added Team CRUD with duplicate-member and User-ID validation.
+- Added Project CRUD with safe archive behavior so Tasks are not orphaned.
+- Added Task CRUD with one assignee per Task.
+- Backend validates that a Task assignee belongs to the Project Team.
+- Users can update only the status of their own assigned Tasks.
+- Added dashboard APIs with database-derived, account-scoped metrics.
+- Preserved existing profile photo and S3 functionality.
+- Added centralized error handling and request rate limiting.
+
+Frontend features:
+- Added Admin and User dashboards with six real summary metrics,
+  My Tasks, Recent Projects, and Recent Activity.
+- Added Team creation, editing, membership management, details, and archive.
+- Added Project list, create, edit, archive, Team assignment, explicit User
+  association, details, Team members, and associated Tasks.
+- Added Task list, create, edit, delete, due date, priority, status,
+  project-specific assignee selection, and User-owned status updates.
+- Added profile name/age editing, current-password verification,
+  password change, and profile photo upload/view.
+- Added Admin User list and role management with self-role protection.
+- Added loading, empty, error, success, confirmation, and responsive states.
+
+API endpoints
+=============
+Authentication:
+POST /api/auth/register
+POST /api/auth/login
+
+Users:
+GET /api/users/getusers                         Admin only
+GET /api/users/getuserbyid or /api/users/me     Authenticated
+PATCH /api/users/updateuser or /api/users/me    Authenticated
+PATCH /api/users/password                       Authenticated
+POST /api/users/upload-profile-photo            Authenticated
+GET /api/users/get-profile-photo                Authenticated
+PATCH /api/admin/users/:id/role                 Admin only
+
+Dashboard:
+GET /api/dashboard/admin                        Admin only
+GET /api/dashboard/user                         User only
+
+Teams:
+GET /api/teams                                  Admin only
+GET /api/teams/my                               User only
+GET /api/teams/:id                              Authenticated and scoped
+POST /api/teams                                 Admin only
+PATCH /api/teams/:id                            Admin only
+DELETE /api/teams/:id                           Admin only; archive
+
+Projects:
+GET /api/projects                                Admin only
+GET /api/projects/my                             User only
+GET /api/projects/:id                            Authenticated and scoped
+POST /api/projects                               Admin only
+PATCH /api/projects/:id                         Admin only
+DELETE /api/projects/:id                         Admin only; archive
+
+Tasks:
+GET /api/tasks                                   Authenticated and scoped
+GET /api/tasks/:id                               Authenticated and scoped
+POST /api/tasks                                  Admin only
+PATCH /api/tasks/:id                             Admin only
+PATCH /api/tasks/:id/status                      Assigned User only
+DELETE /api/tasks/:id                            Admin only
+
+MongoDB models and references
+=============================
+User: name, email, password hash, age, role, profile photo key.
+Team: name, description, members[] -> User, createdBy -> User, status.
+Project: name, description, deadline, status, team -> Team,
+assignedUsers[] -> User, createdBy -> User, archive flag.
+Task: title, description, priority, dueDate, status,
+project -> Project, assignedTo -> User, createdBy -> User.
+
+Created files
+=============
+backend/.env.example
+backend/README.md
+backend/controller/dashboardController.js
+backend/controller/projectController.js
+backend/controller/taskController.js
+backend/controller/teamController.js
+backend/models/project.js
+backend/models/task.js
+backend/models/team.js
+backend/routes/adminRoutes.js
+backend/routes/dashboardRoutes.js
+backend/routes/projectRoutes.js
+backend/routes/taskRoutes.js
+backend/routes/teamRoutes.js
+backend/scripts/bootstrap-admin.js
+backend/utils/account.js
+frontend/src/Components/ProtectedRoute.jsx
+frontend/src/Components/auth.js
+frontend/src/pages/Admin/teams.jsx
+frontend/src/pages/Tasks.jsx
+frontend/src/pages/Settings.jsx
+frontend/src/pages/User/UserLayout.jsx
+frontend/src/pages/User/team.jsx
+
+Modified files
+==============
+backend/config/db.js
+backend/controller/authController.js
+backend/controller/userController.js
+backend/middleware/authmiddleware.js
+backend/middleware/errorhandlingmiddleware.js
+backend/middleware/ratelimitmiddleware.js
+backend/middleware/rolemiddleware.js
+backend/models/user.js
+backend/package.json
+backend/routes/authRoutes.js
+backend/routes/userRoutes.js
+backend/server.js
+frontend/src/App.jsx
+frontend/src/Components/api.js
+frontend/src/pages/Admin/AdminLayout.jsx
+frontend/src/pages/Admin/admindashboard.jsx
+frontend/src/pages/Admin/settings.jsx
+frontend/src/pages/Admin/userdetails.jsx
+frontend/src/pages/Dashboard.jsx
+frontend/src/pages/Login.jsx
+frontend/src/pages/Projects.jsx
+frontend/src/pages/Register.jsx
+frontend/src/pages/User/UserLayout.jsx
+
+Packages and installation commands
+==================================
+No new packages were required for Phases 5 through 8.
+The existing dependency manifests contain the required packages.
+Install from the manifests with:
+   cd backend; npm install
+   cd frontend; npm install
+
+Checks performed
+================
+- Backend node syntax check: PASSED for all backend JavaScript files.
+- Frontend production build: PASSED.
+- Frontend lint: PASSED with three existing-style React
+  set-state-in-effect warnings in asynchronous data-loading screens.
+- git diff --check: PASSED; only line-ending warnings were reported.
+- Live integration API check: PASSED.
+  Temporary Admin and User accounts created a Team, Project, and Task;
+  the User saw the assigned Task, updated its own status, and received
+  403 responses for Admin dashboard access and Task creation.
+- Temporary integration records were cleaned up.
+- S3 upload was preserved but not live-verified without configured
+  deployment credentials.
+- The backend npm test script remains the original placeholder and does
+  not provide an automated test suite.
+
+Manual testing checklist
+========================
+[ ] Start MongoDB, backend, and frontend.
+[ ] Register a User and log in.
+[ ] Verify the User dashboard, Projects, Teams, Tasks, and Settings.
+[ ] Verify the User cannot access Admin pages or Admin APIs.
+[ ] Run the secure Admin bootstrap command and log in as Admin.
+[ ] Create a Team and add registered Users.
+[ ] View Team details and members.
+[ ] Create a Project and assign its Team.
+[ ] View Project details, Team members, and associated Tasks.
+[ ] Create a Task and confirm the assignee list contains only Team members.
+[ ] Log in as the assigned User and update the Task status.
+[ ] Confirm another User cannot update that Task.
+[ ] Edit name and age and change the password using the current password.
+[ ] Verify Admin role management and self-role protection.
+[ ] Verify profile photo upload when S3 environment variables are configured.
+[ ] Restart the backend and confirm MongoDB persistence.
+
+Known limitations
+=================
+- There is no automated backend test suite yet; the repository test script
+  is still a placeholder.
+- Browser-level manual testing and live S3 verification require the local
+  services and credentials described above.
+- The frontend lint command exits successfully but reports three React
+  set-state-in-effect warnings in data-loading effects.
